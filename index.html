@@ -2820,9 +2820,6 @@
     @keyframes wUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
     @keyframes wLoad { from { transform:scaleX(0); } to { transform:scaleX(1); } }
     @keyframes wGlow { 50% { box-shadow:0 0 45px rgba(99,102,241,.65); } }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
-    }
   
     /* ===== Accessibility ===== */
     @media (max-width:1248px) { .nav-wrapper { padding-inline:20px; } }
@@ -2834,12 +2831,8 @@
     .video-play-pill { cursor:pointer; }
     .skip-link { position:fixed; left:12px; top:-80px; z-index:3000; padding:12px 18px; border-radius:var(--radius-sm); background:var(--accent); color:#fff; }
     .skip-link:focus { top:12px; }
-    .motion-toggle { position:fixed; left:16px; bottom:16px; z-index:95; min-height:44px; padding:0 16px; border-radius:var(--radius-full); background:var(--surface); border:1px solid var(--border-strong); color:var(--text-muted); font-size:.8rem; }
-    html.motion-off *, html.motion-off *::before, html.motion-off *::after { animation-play-state:paused !important; }
-    html.motion-off .wave-hand, html.motion-off .typewriter-cursor { animation:none !important; }
-    html.motion-off #heroCanvas { display:none; }
   </style>
-<script>try{if(!sessionStorage.getItem('welcomed')&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('show-welcome')}catch(e){}</script>
+<script>try{if(!sessionStorage.getItem('welcomed')&&!location.hash)document.documentElement.classList.add('show-welcome')}catch(e){}</script>
 </head>
 
 <body>
@@ -3887,8 +3880,6 @@
     </div>
   </footer>
 
-  <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">Pause motion</button>
-
   <!-- SCRIPT -->
   <script>
     // 1. Sticky Navigation Blur State
@@ -4152,7 +4143,6 @@
       let typeSpeed = 100;
 
       function typeLoop() {
-        if (document.documentElement.classList.contains('motion-off')) { typewriterText.textContent = phrases[0]; charIdx = 0; isDeleting = false; phraseIdx = 0; setTimeout(typeLoop, 500); return; }
         const currentPhrase = phrases[phraseIdx];
         if (isDeleting) {
           typewriterText.textContent = currentPhrase.substring(0, charIdx - 1);
@@ -4237,7 +4227,7 @@
     }, { passive: true });
 
     // Count-up numbers in the stats row
-    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ('IntersectionObserver' in window) {
       const counter = new IntersectionObserver(entries => entries.forEach(en => {
         if (!en.isIntersecting) return;
         counter.unobserve(en.target);
@@ -4255,16 +4245,6 @@
       }));
       document.querySelectorAll('.stat-num').forEach(el => counter.observe(el));
     }
-      // Pause motion control (on by default for people who prefer reduced motion)
-    const motionBtn = document.getElementById('motionToggle');
-    function setMotion(off) {
-      document.documentElement.classList.toggle('motion-off', off);
-      motionBtn.setAttribute('aria-pressed', String(off));
-      motionBtn.textContent = off ? 'Play motion' : 'Pause motion';
-    }
-    motionBtn.addEventListener('click', () => setMotion(!document.documentElement.classList.contains('motion-off')));
-    setMotion(matchMedia('(prefers-reduced-motion: reduce)').matches);
-
     // Clicking the play icon opens the demo
     document.querySelectorAll('.video-play-pill').forEach(p => p.addEventListener('click', () => {
       const b = p.closest('.project-card').querySelector('.video-btn'); if (b) b.click();
